@@ -4,7 +4,7 @@ mod graph;
 use graph::PolygonizerGraph;
 
 mod nodify;
-pub use nodify::nodify_lines;
+pub use nodify::{QCoord, Quantizer, nodify_lines, normalize_segment};
 
 #[cfg(test)]
 mod tests;

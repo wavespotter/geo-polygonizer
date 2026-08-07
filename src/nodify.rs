@@ -30,7 +30,7 @@ impl<T: GeoFloat> geo::algorithm::sweep::Cross for TaggedLine<T> {
 /// Quantized key so we can deduplicate points/subsegments robustly.
 /// For production, choose a snap_radius appropriate for your coordinate system.
 #[derive(Clone, Copy, Debug, PartialEq, Eq, PartialOrd, Ord, Hash)]
-struct QCoord(i64, i64);
+pub struct QCoord(i64, i64);
 
 fn qcoord_raw<T: GeoFloat>(c: Coord<T>, snap_radius: T) -> QCoord {
     QCoord(
@@ -52,26 +52,26 @@ fn unqcoord_raw<T: GeoFloat>(q: QCoord, snap_radius: T) -> Coord<T> {
     }
 }
 
-struct Quantizer<T: GeoFloat> {
+pub struct Quantizer<T: GeoFloat> {
     snap_radius: T,
     first_seen: BTreeMap<QCoord, Coord<T>>,
 }
 
 impl<T: GeoFloat> Quantizer<T> {
-    fn new(snap_radius: T) -> Self {
+    pub fn new(snap_radius: T) -> Self {
         Self {
             snap_radius,
             first_seen: BTreeMap::new(),
         }
     }
 
-    fn qcoord(&mut self, c: Coord<T>) -> QCoord {
+    pub fn qcoord(&mut self, c: Coord<T>) -> QCoord {
         let q = qcoord_raw(c, self.snap_radius);
         self.first_seen.entry(q).or_insert(c);
         q
     }
 
-    fn unqcoord(&self, q: QCoord) -> Coord<T> {
+    pub fn unqcoord(&self, q: QCoord) -> Coord<T> {
         self.first_seen
             .get(&q)
             .copied()
@@ -79,7 +79,7 @@ impl<T: GeoFloat> Quantizer<T> {
     }
 }
 
-fn normalize_segment(qa: QCoord, qb: QCoord) -> (QCoord, QCoord) {
+pub fn normalize_segment(qa: QCoord, qb: QCoord) -> (QCoord, QCoord) {
     if qa <= qb { (qa, qb) } else { (qb, qa) }
 }
 
